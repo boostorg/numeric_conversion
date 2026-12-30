@@ -16,9 +16,9 @@ Both arithmetic (built-in) and user-defined numeric types require proper
 specialization of `std::numeric_limits<>` (that is, with (in-class) integral
 constants).
 
-The library uses `std::numeric_limits<T>::is_specialized` to detect whether
-the type is builtin or user defined, and `std::numeric_limits<T>::is_integer`,
-`std::numeric_limits<T>::is_signed` to detect whether the type is integer
+The library uses `boost::is_arithmetic<T>` to classify a type as built-in
+or user-defined for conversion traits, and `std::numeric_limits<T>::is_integer`
+and `std::numeric_limits<T>::is_signed` to detect whether the type is integer
 or floating point; and whether it is signed/unsigned.
 
 The default `Float2IntRounder` policies uses unqualified calls to functions
@@ -79,6 +79,14 @@ Target or Source are not built-in types, the bundled range checking of the
 `converter<>` function object is automatically disabled. However, it is possible
 to supply a user-defined range-checker. See 
 [link boost_numericconversion.type_requirements_and_user_defined_types_support.special_policies Special Policies]
+
+Enumeration types are not arithmetic types for this purpose. In particular,
+when using the default policies, `numeric_cast` does not perform a range
+check on a conversion from an integer to an enumeration. For a C++11
+enumeration with a fixed underlying type, use `numeric_cast` to convert to
+that underlying integer type first, then `static_cast` to the enumeration.
+This checks whether the input fits in the underlying type, not whether it
+names an enumerator.
 
 [endsect]
 
